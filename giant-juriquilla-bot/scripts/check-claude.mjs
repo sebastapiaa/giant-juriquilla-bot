@@ -4,7 +4,7 @@
 //   railway run node scripts/check-claude.mjs (against the Railway service's vars)
 import Anthropic from '@anthropic-ai/sdk';
 
-const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-4-5';
+const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5'; // keep in sync with handler.js
 const key = process.env.ANTHROPIC_API_KEY;
 
 if (!key) {
@@ -18,7 +18,8 @@ const client = new Anthropic({ apiKey: key, maxRetries: 0 });
 try {
   const res = await client.messages.create({
     model: MODEL,
-    max_tokens: 20,
+    max_tokens: 64,
+    thinking: { type: 'between_tools' }, // same request shape as handler.js
     messages: [{ role: 'user', content: 'Responde solo: ok' }],
   });
   const text = res.content.filter(b => b.type === 'text').map(b => b.text).join('').trim();

@@ -11,7 +11,10 @@ import { scheduleContext } from './hours.js';
 // The SDK retries 429 / 5xx / connection errors by itself; three attempts
 // instead of the default two covers short API hiccups without a long wait.
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, maxRetries: 3 });
-const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-4-5';
+// claude-sonnet-4-5 was retired on 2026-11-30 (every call returned 404 and the
+// bot fell back to the handoff reply). Sonnet 5.5 is its named replacement.
+// If CLAUDE_MODEL is set in Railway it overrides this — keep it current there.
+const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-5-5';
 const TZ = process.env.TIMEZONE || 'America/Mexico_City';
 
 // How long a thread stays muted after a human takes over. Set small (e.g.
@@ -308,7 +311,12 @@ async function generateAndSend(from, userText, msgId) {
     const history = await getHistory(from);
     const res = await anthropic.messages.create({
       model: MODEL,
-      max_tokens: 500,
+      max_tokens: 1024,
+      // Sonnet 5.5 thinks before answering by default, and that thinking counts
+      // against max_tokens — a short FAQ reply could come back empty. This bot
+      // has no tools, so "between_tools" means no thinking at all, which is how
+      // Sonnet 4.5 behaved. (`{type: "disabled"}` is rejected on this model.)
+      thinking: { type: 'between_tools' },
       system: `${SYSTEM_PROMPT}\n\n## Fecha, hora y horario de HOY\n${scheduleContext()}`,
       messages: [...history, { role: 'user', content: userText }],
     });
