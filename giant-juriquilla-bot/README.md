@@ -62,8 +62,17 @@ sentences into the prompt. Hours live in the `HOURS` table there; the FAQ's
 **Holidays**: Mexico's statutory holidays (1 Jan, first Monday of Feb, third
 Monday of Mar, 1 May, 16 Sep, third Monday of Nov, 25 Dec) are built in and
 computed for any year — the bot says the shop is closed and names the next
-opening. Any other closure goes in `CLOSED_DATES` in Railway as comma-separated
-`YYYY-MM-DD` (e.g. `2026-12-24,2026-12-31`); changing it redeploys, no code edit.
+opening.
+
+**Special hours and extra closures**: dates whose hours differ from the norm
+live in the `SPECIAL_HOURS` table in `src/hours.js` (the published year-end
+schedule is there). While any of those dates is within the next 45 days the
+prompt also carries a "Horario especial de temporada" line, so the bot can
+recite the whole holiday schedule when asked. To add or override dates without
+a code change, set in Railway:
+- `SPECIAL_HOURS="2026-12-24=10:00-18:00,2027-01-06=cerrado"` — per-date hours or `cerrado`
+- `CLOSED_DATES="2027-02-15,2027-02-16"` — plain closures
+Railway values win over the table. Changing a variable redeploys the bot.
 
 ## Edit this
 - `src/knowledge.js` — the system prompt + FAQ. THE file you change. Fill every TODO.
